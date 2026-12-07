@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Draft: My model scored 92%. Then it met real photos.</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0d1117;
+        --panel: #161b22;
+        --text: #e6edf3;
+        --muted: #9da7b3;
+        --line: #30363d;
+        --blue: #2f81f7;
+        --green: #3fb950;
+        --red: #f85149;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+      main {
+        width: min(720px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 56px 0 80px;
+      }
+      .draft {
+        display: inline-block;
+        padding: 2px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        line-height: 1.1;
+        margin: 16px 0 8px;
+      }
+      h2 {
+        margin-top: 40px;
+      }
+      p,
+      li {
+        color: var(--text);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      figure,
+      .widget {
+        margin: 28px 0;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+      }
+      figcaption {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--blue);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .stat {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        text-align: center;
+      }
+      .stat b {
+        display: block;
+        font-size: 1.5rem;
+      }
+      .stat span {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="draft">Draft</span>
+      <h1>My model scored 92%. Then it met real photos.</h1>
+      <p class="muted">The Outsider's Perspective · on test sets that look like the world, and ones that don't</p>
+
+      <p>
+        I have been building a tiny model that reads the number on a bike's odometer from a phone
+        photo. On a public dataset of clean car dashboards it got 92% right. I was happy for about a
+        day.
+      </p>
+      <p>
+        Then I tried it on photos that real riders take: glare, a thumb in the corner, the trip meter
+        sitting right next to the odometer, a drum digit caught halfway through rolling over. The same
+        model got 64%.
+      </p>
+      <p>Nothing in the model changed. The world it was tested on did.</p>
+
+      <h2>The test set is a promise</h2>
+      <p>
+        A test score is a promise: "on photos like these, I am right this often." The catch is the
+        words <i>like these</i>. If your test photos are cleaner than the ones your users take, the
+        score is a promise about a world nobody lives in.
+      </p>
+
+      <figure>
+        <svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Two clouds of photos: clean test photos and messy real photos, overlapping only a little">
+          <ellipse cx="230" cy="110" rx="170" ry="80" fill="rgba(47,129,247,0.18)" stroke="#2f81f7" />
+          <ellipse cx="410" cy="110" rx="170" ry="80" fill="rgba(248,81,73,0.15)" stroke="#f85149" />
+          <text x="130" y="105" fill="#e6edf3" font-size="16">Clean test photos</text>
+          <text x="130" y="128" fill="#9da7b3" font-size="13">sharp, centred, one meter</text>
+          <text x="430" y="105" fill="#e6edf3" font-size="16">Real rider photos</text>
+          <text x="430" y="128" fill="#9da7b3" font-size="13">glare, blur, trip meter</text>
+          <text x="295" y="200" fill="#9da7b3" font-size="13">small overlap</text>
+        </svg>
+        <figcaption>
+          The model learned the blue cloud. The score only tells you about the blue cloud. Users live in
+          the red one.
+        </figcaption>
+      </figure>
+
+      <h2>Where the errors came from</h2>
+      <p>When I looked at the wrong answers one by one, they split into two piles:</p>
+      <ul>
+        <li>
+          <b>Wrong place.</b> The model read the right digits from the wrong box: the trip meter, the
+          clock, the fuel range.
+        </li>
+        <li>
+          <b>Wrong digit.</b> It found the odometer but misread a half-rolled drum digit or a tiny far
+          away number.
+        </li>
+      </ul>
+      <p>
+        Neither pile shows up much in a clean dataset, because clean datasets crop the odometer for you
+        and photograph it straight on.
+      </p>
+
+      <h2>Being wrong quietly is worse than saying "not sure"</h2>
+      <p>
+        One thing saved me: the model also gives a confidence. If I only accept answers above some
+        confidence, the ones I accept are much more likely to be right, and the rest go to a human.
+        Play with the slider below. The numbers are made up but shaped like what I saw.
+      </p>
+
+      <div class="widget">
+        <label for="t">Accept answers with confidence at least <b id="tv">0.50</b></label>
+        <input id="t" type="range" min="0" max="0.95" step="0.05" value="0.5" />
+        <div class="stats">
+          <div class="stat"><b id="acc">0%</b><span>photos answered</span></div>
+          <div class="stat"><b id="right" style="color: var(--green)">0%</b><span>of those right</span></div>
+          <div class="stat"><b id="wrong" style="color: var(--red)">0</b><span>wrong answers per 100 photos</span></div>
+        </div>
+        <p class="muted" style="margin: 12px 0 0; font-size: 0.9rem">
+          Move it right: fewer answers, but far fewer silent mistakes.
+        </p>
+      </div>
+
+      <h2>What I am changing</h2>
+      <ul>
+        <li>Test on photos taken the way users take them, not the way datasets are made.</li>
+        <li>Count "wrong and confident" separately from "said not sure". The first one hurts people.</li>
+        <li>Fix the biggest pile first: picking the right box on the dashboard.</li>
+      </ul>
+      <p class="muted">Next post: how the model decides which box on the dashboard is the odometer.</p>
+    </main>
+
+    <script>
+      // Toy model: 1000 photos, confidence spread out; higher confidence means more likely right.
+      const photos = [];
+      let seed = 7;
+      const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 1000; i++) {
+        const c = Math.pow(rand(), 0.7);
+        const pRight = 0.25 + 0.74 * Math.pow(c, 1.6);
+        photos.push({ c, right: rand() < pRight });
+      }
+      const t = document.getElementById("t");
+      const show = () => {
+        const th = parseFloat(t.value);
+        const kept = photos.filter((p) => p.c >= th);
+        const right = kept.filter((p) => p.right).length;
+        document.getElementById("tv").textContent = th.toFixed(2);
+        document.getElementById("acc").textContent = Math.round((kept.length / photos.length) * 100) + "%";
+        document.getElementById("right").textContent = kept.length ? Math.round((right / kept.length) * 100) + "%" : "–";
+        document.getElementById("wrong").textContent = (((kept.length - right) / photos.length) * 100).toFixed(1);
+      };
+      t.addEventListener("input", show);
+      show();
+    </script>
+  </body>
+</html>
